@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d1a">
+    <title>Login — TaskMate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+    <main class="login-shell">
+        <a class="login-brand" href="{{ url_for('login') }}">
+            <span class="login-logo">T</span>
+            <span>TaskMate</span>
+        </a>
+
+        <section class="login-card">
+            <div class="login-symbol">✦</div>
+            <p class="login-eyebrow">SELAMAT DATANG KEMBALI</p>
+            <h1>Masuk ke akunmu</h1>
+            <p class="login-description">
+                Masuk untuk melanjutkan pengelolaan tugasmu.
+            </p>
+
+            {% if error %}
+                <div class="login-error" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('login') }}" class="login-form">
+                <label for="username">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    placeholder="Masukkan username"
+                    autocomplete="username"
+                    maxlength="100"
+                    required
+                    autofocus
+                >
+
+                <label for="password">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Masukkan password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" class="login-submit">
+                    Masuk ke TaskMate <span>→</span>
+                </button>
+            </form>
+
+            <p class="login-footer">Rencanakan. Kerjakan. Selesaikan.</p>
+        </section>
+
+        <p class="login-copyright">TaskMate · Personal Task Dashboard</p>
+    </main>
+</body>
+</html>

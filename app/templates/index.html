@@ -1,0 +1,309 @@
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d1a">
+    <title>TaskMate — Dashboard Tugas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('index') }}" class="sidebar-brand">
+            <span class="brand-icon">T</span>
+            <span>TaskMate</span>
+        </a>
+
+        <p class="sidebar-label">MENU UTAMA</p>
+
+        <nav class="sidebar-nav" aria-label="Navigasi utama">
+            <button type="button" class="sidebar-link active" data-filter="all">
+                <span>▦</span> Dashboard
+            </button>
+            <button type="button" class="sidebar-link" data-filter="all">
+                <span>☷</span> Semua Tugas
+            </button>
+            <button type="button" class="sidebar-link" data-filter="done">
+                <span>✓</span> Tugas Selesai
+            </button>
+            <button type="button" class="sidebar-link" data-filter="pending">
+                <span>◷</span> Belum Selesai
+            </button>
+        </nav>
+         <div class="sidebar-bottom">
+            <div class="sidebar-profile">
+                <div class="profile-avatar">T</div>
+                <div>
+                    <strong>TaskMate</strong>
+                    <span>Workspace pribadi</span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <button type="submit" class="logout-button">
+                    <span>↪</span>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="dashboard" id="dashboard">
+        <header class="topbar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-icon">T</span>
+                <span>TaskMate</span>
+            </a>
+            <span class="topbar-label">WORKSPACE / TASKS</span>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">DASHBOARD</p>
+                <h1>Kelola tugasmu.</h1>
+                <p class="subtitle">
+                    Satu langkah kecil setiap hari membawa kamu lebih dekat ke tujuan.
+                </p>
+            </div>
+            <div class="welcome-icon">✦</div>
+        </section>
+
+        <section class="stats" aria-label="Statistik tugas">
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Tugas</span>
+                    <span class="stat-icon blue">▤</span>
+                </div>
+                <p class="stat-number">{{ total }}</p>
+                <p class="stat-note">Semua tugas kamu</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Selesai</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+                <p class="stat-number">{{ selesai }}</p>
+                <p class="stat-note">Tugas telah dikerjakan</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Belum Selesai</span>
+                    <span class="stat-icon orange">◷</span>
+                </div>
+                <p class="stat-number">{{ belum_selesai }}</p>
+                <p class="stat-note">Tugas menunggu dikerjakan</p>
+            </article>
+        </section>
+
+        <section class="progress-card">
+            <div class="progress-top">
+                <div>
+                    <p class="eyebrow">PENCAPAIAN</p>
+                    <h2>Progress pengerjaan</h2>
+                </div>
+                <span class="progress-percent">{{ progress }}%</span>
+            </div>
+
+            <div class="progress-track" role="progressbar"
+                 aria-label="Progress tugas"
+                 aria-valuemin="0" aria-valuemax="100"
+                 aria-valuenow="{{ progress }}">
+                <div class="progress-fill" style="width: {{ progress }}%"></div>
+            </div>
+
+            <p class="progress-caption">
+                {% if total == 0 %}
+                    Tambahkan tugas pertamamu untuk mulai melacak progress.
+                {% elif progress == 100 %}
+                    Hebat! Semua tugasmu sudah selesai.
+                {% else %}
+                    {{ selesai }} dari {{ total }} tugas telah diselesaikan.
+                    Terus semangat!
+                {% endif %}
+            </p>
+        </section>
+
+        <section class="tasks-section" id="tasks">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DAFTAR AKTIVITAS</p>
+                    <h2 id="task-heading">Daftar tugas</h2>
+                </div>
+                <span class="task-count">{{ total }} tugas</span>
+            </div>
+
+            <form action="{{ url_for('add_task') }}" method="POST" class="task-form">
+                <input type="text" name="nama"
+                       placeholder="Apa yang ingin kamu selesaikan?"
+                       aria-label="Nama tugas baru"
+                       maxlength="200" required>
+                <button type="submit" class="add-button">+ Tambah tugas</button>
+            </form>
+
+            <div class="task-search">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="task-search"
+                       class="task-search-input"
+                       placeholder="Cari tugas..."
+                       aria-label="Cari tugas"
+                       autocomplete="off">
+            </div>
+
+            {% if tasks %}
+                <ul class="task-list" id="task-list">
+                    {% for task in tasks %}
+                        <li class="task-item {% if task['selesai'] %}is-completed{% endif %}"
+                            data-status="{% if task['selesai'] %}done{% else %}pending{% endif %}">
+                            <form action="{{ url_for('toggle_task', task_id=loop.index0) }}"
+                                  method="POST" class="toggle-form">
+                                <button type="submit"
+                                        class="check-button {% if task['selesai'] %}checked{% endif %}"
+                                        aria-label="{% if task['selesai'] %}Batalkan tugas selesai{% else %}Tandai tugas selesai{% endif %}">
+                                    {% if task['selesai'] %}✓{% endif %}
+                                </button>
+                            </form>
+
+                            <span class="task-name">{{ task['nama'] }}</span>
+
+                            <div class="task-actions">
+                                <span class="status {% if task['selesai'] %}status-done{% else %}status-pending{% endif %}">
+                                    {% if task['selesai'] %}Selesai{% else %}Berjalan{% endif %}
+                                </span>
+                                <form action="{{ url_for('delete_task', task_id=loop.index0) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+                                    <button type="submit" class="delete-button">Hapus</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p id="no-filter-results" class="empty-state" hidden>
+                    Tidak ada tugas dalam kategori ini.
+                </p>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">☑</div>
+                    <h3>Belum ada tugas</h3>
+                    <p>Tambahkan tugas pertamamu di atas dan mulai atur aktivitasmu.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <footer class="footer">
+            <span>TaskMate</span>
+            <span>Rencanakan. Kerjakan. Selesaikan.</span>
+        </footer>
+    </main>
+</div>
+
+<script>
+(() => {
+    let activeFilter = "all";
+
+    const buttons = document.querySelectorAll(".sidebar-link");
+    const tasks = [...document.querySelectorAll(".task-item")];
+    const search = document.getElementById("task-search");
+    const heading = document.getElementById("task-heading");
+    const empty = document.getElementById("no-filter-results");
+    const taskCount = document.querySelector(".task-count");
+
+    const headings = {
+        all: "Daftar tugas",
+        done: "Tugas selesai",
+        pending: "Tugas belum selesai"
+    };
+
+    function applyFilters() {
+        const query = search ? search.value.trim().toLocaleLowerCase() : "";
+        const visible = [];
+
+        tasks.forEach((task) => {
+            const name = task.querySelector(".task-name");
+            const text = name ? name.textContent.trim().toLocaleLowerCase() : "";
+            const statusMatches =
+                activeFilter === "all" || task.dataset.status === activeFilter;
+            const searchMatches = text.includes(query);
+            task.hidden = !(statusMatches && searchMatches);
+
+            if (!task.hidden) visible.push(task);
+        });
+
+        const total = visible.length;
+        const done = visible.filter(
+            task => task.dataset.status === "done"
+        ).length;
+        const pending = total - done;
+        const progress = total ? Math.round(done / total * 100) : 0;
+
+        document.querySelectorAll(".stat-number").forEach((el, i) => {
+            if (i === 0) el.textContent = total;
+            if (i === 1) el.textContent = done;
+            if (i === 2) el.textContent = pending;
+        });
+
+        const percent = document.querySelector(".progress-percent");
+        const fill = document.querySelector(".progress-fill");
+        const track = document.querySelector(".progress-track");
+        const caption = document.querySelector(".progress-caption");
+
+        if (percent) percent.textContent = progress + "%";
+        if (fill) fill.style.width = progress + "%";
+        if (track) track.setAttribute("aria-valuenow", progress);
+
+        if (caption) {
+            caption.textContent = total === 0
+                ? "Tidak ada tugas yang cocok dengan pilihanmu."
+                : progress === 100
+                    ? "Hebat! Semua tugas pada hasil ini sudah selesai."
+                    : done + " dari " + total +
+                      " tugas pada hasil ini telah diselesaikan.";
+        }
+
+        if (taskCount) taskCount.textContent = total + " tugas";
+
+        if (empty) {
+            empty.textContent = query
+                ? "Tugas yang kamu cari tidak ditemukan."
+                : "Tidak ada tugas dalam kategori ini.";
+            empty.hidden = total !== 0;
+        }
+
+        if (heading) heading.textContent = headings[activeFilter];
+    }
+
+    buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+            activeFilter = button.dataset.filter || "all";
+
+            buttons.forEach((item) => {
+                item.classList.toggle("active", item === button);
+            });
+
+            applyFilters();
+
+            const section = document.getElementById("tasks");
+            if (section) {
+                section.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        });
+    });
+
+    if (search) search.addEventListener("input", applyFilters);
+
+    applyFilters();
+})();
+</script>
+</body>
+</html>
+
+
