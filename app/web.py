@@ -13,15 +13,13 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "tasks.json"
-
-
 # =========================
 # A. OOP: Encapsulation
 # =========================
 class Task:
     def __init__(self, nama, selesai=False):
-        self._nama = nama
-        self._selesai = bool(selesai)
+        self.nama = nama
+        self.selesai = selesai
 
     @property
     def nama(self):
@@ -44,7 +42,7 @@ class Task:
         self._selesai = value
 
     def toggle(self):
-        self._selesai = not self._selesai
+        self.selesai = not self.selesai
 
     def to_dict(self):
         return {
@@ -53,7 +51,6 @@ class Task:
         }
 
 
-# =========================
 # B. OOP: Inheritance
 # =========================
 class PriorityTask(Task):
