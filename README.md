@@ -40,5 +40,24 @@ Jalankan container:
 
 Buka aplikasi di http://localhost:5000
 
-## Pengembang
+## Pengujian Otomatis
+
+TaskMate menggunakan modul `unittest` untuk menguji model tugas dan REST API.
+
+Pengujian mencakup:
+- Validasi nama dan status tugas
+- Perubahan status tugas
+- Pewarisan class `PriorityTask`
+- Autentikasi API
+- Penambahan dan pengambilan tugas
+- Penanganan tugas yang tidak ditemukan
+
+Jalankan pengujian dari direktori proyek menggunakan virtual environment:
+
+    source .venv/bin/activate
+    python -m unittest discover -s tests -v
+
+Pastikan seluruh pengujian berhasil sebelum melakukan perubahan atau rilis aplikasi.
+
+# nama:
 Muhamad Sayarul
